@@ -1,0 +1,98 @@
+table _Measures
+	lineageTag: b2c3d798-710f-4481-868a-8fb3aff780d1
+
+	measure 'Total Revenue' = SUMX(Fact_Sales, Fact_Sales[Units] * RELATED(Dim_Products[Product_Price]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 01. Core KPIs
+		lineageTag: 5b8c7ea7-1087-4489-afb9-892773486715
+
+	measure 'Total Cost' = SUMX(Fact_Sales, Fact_Sales[Units] * RELATED(Dim_Products[Product_Cost]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 01. Core KPIs
+		lineageTag: 2e78301f-4525-4d76-9539-45fa31fcf987
+
+	measure 'Total Profit' = [Total Revenue] - [Total Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 01. Core KPIs
+		lineageTag: 414f2184-9eb9-4cca-89ee-fccd67f1021f
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Revenue], 0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 01. Core KPIs
+		lineageTag: cb37b161-4b56-43d0-9a5e-0d559091bc41
+
+	measure 'Total Units Sold' = SUM(Fact_Sales[Units])
+		formatString: #,0
+		displayFolder: 01. Core KPIs
+		lineageTag: afaff041-c506-49e4-a210-c2e41174dce2
+
+	measure 'Total Transactions' = COUNTROWS(Fact_Sales)
+		formatString: #,0
+		displayFolder: 01. Core KPIs
+		lineageTag: c5ec0e29-cf4a-4f11-b0fa-4d35095dc02d
+
+	measure 'Avg Order Value' = DIVIDE([Total Revenue], [Total Transactions], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01. Core KPIs
+		lineageTag: 0e1e31df-6034-453c-89e2-d690c01aa4c6
+
+	measure 'Revenue PY' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Dim_Calendar[Date]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02. Time Intelligence
+		lineageTag: 5b68a5fe-061d-4027-853b-4cf425cbe330
+
+	measure 'Revenue YoY %' = DIVIDE([Total Revenue] - [Revenue PY], [Revenue PY], BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02. Time Intelligence
+		lineageTag: af5fb6bb-e6e7-4d67-977a-340dd2148df2
+
+	measure 'Revenue YTD' = TOTALYTD([Total Revenue], Dim_Calendar[Date])
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02. Time Intelligence
+		lineageTag: 18cc30c2-395c-4685-865c-5f17465e4374
+
+	measure 'Active Stores' = DISTINCTCOUNT(Fact_Sales[Store_ID])
+		formatString: 0
+		displayFolder: 03. Store & Product
+		lineageTag: 893a6e7b-e575-4601-aa04-9d029142a0ff
+
+	measure 'Active Products' = DISTINCTCOUNT(Fact_Sales[Product_ID])
+		formatString: 0
+		displayFolder: 03. Store & Product
+		lineageTag: 2bc7ddec-b974-4d88-9f6c-13ad564f3a14
+
+	measure 'Revenue per Store' = DIVIDE([Total Revenue], [Active Stores], 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 03. Store & Product
+		lineageTag: fc740c87-78d1-4499-8ee8-0eea6ca4c040
+
+	measure 'Total Stock On Hand' = SUM(Fact_Inventory[Stock_On_Hand])
+		formatString: #,0
+		displayFolder: 04. Inventory & Supply
+		lineageTag: 9b413237-3d84-4726-b074-1b0da122224a
+
+	measure 'Inventory Value (Cost)' = SUMX(Fact_Inventory, Fact_Inventory[Stock_On_Hand] * RELATED(Dim_Products[Product_Cost]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 04. Inventory & Supply
+		lineageTag: 6f9fcd47-304c-41fb-ae3a-8d3f263e20c2
+
+	measure 'Out of Stock SKUs' = CALCULATE(COUNTROWS(Fact_Inventory), Fact_Inventory[Stock_On_Hand] = 0)
+		formatString: #,0
+		displayFolder: 04. Inventory & Supply
+		lineageTag: abb8f42d-9464-4f63-9cad-77b2b07a2c6c
+
+	measure 'Out of Stock %' = DIVIDE([Out of Stock SKUs], COUNTROWS(Fact_Inventory), 0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 04. Inventory & Supply
+		lineageTag: 88c4ddb7-244c-4c9a-b4fc-a19efcd67cb2
+
+	column _Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: a8518113-8007-4230-8639-adcceefaf851
+		summarizeBy: none
+		sourceColumn: _Placeholder
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("_Placeholder", 1)

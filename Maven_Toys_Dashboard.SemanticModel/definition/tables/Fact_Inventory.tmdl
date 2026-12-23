@@ -1,0 +1,33 @@
+table Fact_Inventory
+	lineageTag: 2384a075-abe3-44e5-8b30-8d65346f64be
+
+	column Store_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 836425b2-260c-47b8-b690-14bce4d07c6f
+		summarizeBy: none
+		sourceColumn: Store_ID
+
+	column Product_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: c89e140f-9548-44a9-ac03-215ba3f1a76c
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+	column Stock_On_Hand
+		dataType: int64
+		formatString: #,0
+		lineageTag: 74eab740-9935-4354-abfd-8f2c6b57a050
+		summarizeBy: sum
+		sourceColumn: Stock_On_Hand
+
+	partition Fact_Inventory = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolderPath & "\inventory.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    TypedCols = Table.TransformColumnTypes(PromotedHeaders,{{"Store_ID", Int64.Type}, {"Product_ID", Int64.Type}, {"Stock_On_Hand", Int64.Type}}, "en-US")
+			in
+			    TypedCols

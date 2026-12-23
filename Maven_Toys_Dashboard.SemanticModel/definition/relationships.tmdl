@@ -1,0 +1,19 @@
+relationship 334c6662-62b8-4756-8c3c-382b2507b637
+	fromColumn: Fact_Sales.Date
+	toColumn: Dim_Calendar.Date
+
+relationship 4637d323-ca39-46a3-aacd-8d3988ba52dc
+	fromColumn: Fact_Sales.Store_ID
+	toColumn: Dim_Stores.Store_ID
+
+relationship 00a39e0b-18dd-4e88-b9a3-8261a3db403b
+	fromColumn: Fact_Sales.Product_ID
+	toColumn: Dim_Products.Product_ID
+
+relationship c07c6f4a-89f2-494e-818a-cc184756b60d
+	fromColumn: Fact_Inventory.Store_ID
+	toColumn: Dim_Stores.Store_ID
+
+relationship fe9310e4-6bb4-450d-99ec-fc7b4c8bac56
+	fromColumn: Fact_Inventory.Product_ID
+	toColumn: Dim_Products.Product_ID

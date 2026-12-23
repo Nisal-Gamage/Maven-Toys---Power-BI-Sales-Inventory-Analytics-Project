@@ -1,0 +1,90 @@
+table Dim_Calendar
+	lineageTag: daaaedd1-f7d3-4070-8893-97079843fa57
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: da3c22f4-75a4-40f9-b03d-7a386b412e10
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: fb96dcdb-cb46-4f6d-858f-eb71bcc7ce6f
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: 966be561-4072-469e-826b-53f50917a88f
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month_Num
+		dataType: int64
+		formatString: 0
+		lineageTag: 939879eb-743d-4dc4-b999-5bbd17d00ef4
+		summarizeBy: none
+		sourceColumn: Month_Num
+
+	column Month_Name
+		dataType: string
+		lineageTag: 58955502-be6b-479a-af53-cbbae691a06a
+		summarizeBy: none
+		sourceColumn: Month_Name
+		sortByColumn: Month_Num
+
+	column Month_Short
+		dataType: string
+		lineageTag: 18f2d671-1508-41d8-affd-e8f0a91208d8
+		summarizeBy: none
+		sourceColumn: Month_Short
+		sortByColumn: Month_Num
+
+	column Year_Month
+		dataType: string
+		lineageTag: cef85fd6-3546-49a4-bbfc-a75004d27579
+		summarizeBy: none
+		sourceColumn: Year_Month
+		sortByColumn: Year_Month_Sort
+
+	column Year_Month_Sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 03282914-8470-4eaf-930a-34b0c1525adb
+		summarizeBy: none
+		sourceColumn: Year_Month_Sort
+
+	column Day_Name
+		dataType: string
+		lineageTag: 0cac1726-aee2-4c7b-9fb3-ae695b4bdc2c
+		summarizeBy: none
+		sourceColumn: Day_Name
+
+	column Is_Weekend
+		dataType: string
+		lineageTag: 1e0ec221-012a-4ba2-9f8b-2e39389ff7bc
+		summarizeBy: none
+		sourceColumn: Is_Weekend
+
+	partition Dim_Calendar = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolderPath & "\calendar.csv"),[Delimiter=",", Columns=1, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    TypedDate = Table.TransformColumnTypes(PromotedHeaders,{{"Date", type date}}, "en-US"),
+			    AddYear = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+			    AddQuarter = Table.AddColumn(AddYear, "Quarter", each "Q" & Number.ToText(Date.QuarterOfYear([Date])), type text),
+			    AddMonthNum = Table.AddColumn(AddQuarter, "Month_Num", each Date.Month([Date]), Int64.Type),
+			    AddMonthName = Table.AddColumn(AddMonthNum, "Month_Name", each Date.MonthName([Date], "en-US"), type text),
+			    AddMonthShort = Table.AddColumn(AddMonthName, "Month_Short", each Text.Start([Month_Name], 3), type text),
+			    AddYearMonth = Table.AddColumn(AddMonthShort, "Year_Month", each Text.Start([Month_Name], 3) & " " & Number.ToText([Year]), type text),
+			    AddYearMonthSort = Table.AddColumn(AddYearMonth, "Year_Month_Sort", each [Year] * 100 + [Month_Num], Int64.Type),
+			    AddDayName = Table.AddColumn(AddYearMonthSort, "Day_Name", each Date.DayOfWeekName([Date], "en-US"), type text),
+			    AddWeekend = Table.AddColumn(AddDayName, "Is_Weekend", each if Date.DayOfWeek([Date], Day.Monday) >= 5 then "Weekend" else "Weekday", type text)
+			in
+			    AddWeekend

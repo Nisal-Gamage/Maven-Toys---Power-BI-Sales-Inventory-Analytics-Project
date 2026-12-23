@@ -1,0 +1,2 @@
+expression DataFolderPath = "c:\\Users\\nisal\\Desktop\\powerbi docs\\Linkedin Course\\Maven Toys Data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d93e74d1-b9af-4963-b5ba-82ff8a438a4f

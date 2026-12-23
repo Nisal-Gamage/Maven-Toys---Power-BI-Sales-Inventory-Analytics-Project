@@ -1,0 +1,9 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../Maven_Toys_Dashboard.SemanticModel"
+    },
+    "byConnection": null
+  }
+}

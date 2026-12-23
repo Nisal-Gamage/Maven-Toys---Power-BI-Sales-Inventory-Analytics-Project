@@ -1,0 +1,46 @@
+table Dim_Stores
+	lineageTag: 43c7e12a-ed19-4a8d-a78a-baceaf31fa63
+
+	column Store_ID
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: ff1036db-aa80-4032-a7de-f835fe93db27
+		summarizeBy: none
+		sourceColumn: Store_ID
+
+	column Store_Name
+		dataType: string
+		lineageTag: 6f2470b2-95b3-45c6-ac05-5bb9f0a6aad3
+		summarizeBy: none
+		sourceColumn: Store_Name
+
+	column Store_City
+		dataType: string
+		lineageTag: 87c159a4-fc36-43b0-b24d-7be6efd117db
+		summarizeBy: none
+		sourceColumn: Store_City
+
+	column Store_Location
+		dataType: string
+		lineageTag: 1ffab98d-3a68-4564-af65-759d7b338a11
+		summarizeBy: none
+		sourceColumn: Store_Location
+
+	column Store_Open_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 72c76b53-7074-4f8c-9f87-23f2ea08af94
+		summarizeBy: none
+		sourceColumn: Store_Open_Date
+
+	partition Dim_Stores = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolderPath & "\stores.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    FixCityTypo = Table.ReplaceValue(PromotedHeaders, "Cuidad de Mexico", "Ciudad de Mexico", Replacer.ReplaceText, {"Store_City"}),
+			    TypedCols = Table.TransformColumnTypes(FixCityTypo,{{"Store_ID", Int64.Type}, {"Store_Name", type text}, {"Store_City", type text}, {"Store_Location", type text}, {"Store_Open_Date", type date}}, "en-US")
+			in
+			    TypedCols
