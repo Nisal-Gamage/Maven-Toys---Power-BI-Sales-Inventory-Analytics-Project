@@ -258,10 +258,4 @@ Defined in `MavenToysTheme.json`:
 - **Supporting Palette:** `#F59E0B` (Amber), `#3B82F6` (Blue), `#EC4899` (Pink), `#8B5CF6` (Violet), `#10B981` (Emerald), `#EF4444` (Alert Red)
 - **Typography:** `Segoe UI Semibold` (`12pt`) for visual titles, `#1E293B` dark slate foreground
 
----
 
-## 10. How to Open, Refresh & Export `.pbix`
-
-1. Double-click **`Maven_Toys_Dashboard.pbip`** to open the project in **Power BI Desktop**.
-2. Click **Apply changes** on the top notification bar (or **Home → Refresh**) to load all 829,262 sales rows and dimension tables into the VertiPaq engine.
-3. Click **File → Save As** and save as **`Maven_Toys_Dashboard.pbix`** for sharing or publishing to the Power BI Service.
